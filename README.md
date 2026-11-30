@@ -1,2 +1,2 @@
 # capitolcue
-CapitolCue Rebrand
+CapitolCue Rebranding
