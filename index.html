@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapitolCue: the weekly digest of congressional stock disclosures</title>
+<meta name="description" content="One free email every Saturday: the stocks members of Congress bought and sold, ranked, with a public scorecard and a link to every filing.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%23080810'/%3E%3Crect x='5' y='27' width='24' height='4' rx='1' fill='%23b8f735'/%3E%3Crect x='9' y='23' width='16' height='4' rx='1' fill='%23b8f735' opacity='.85'/%3E%3Cpath d='M12 23 Q17 13 22 23' fill='%23b8f735'/%3E%3Cline x1='17' y1='10' x2='17' y2='13' stroke='%23b8f735' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080810; --surface: #0e0e1a; --card: #111120;
+    --border: #1c1c30; --border2: #252540;
+    --green: #b8f735; --green-dim: rgba(184,247,53,0.1); --green-faint: rgba(184,247,53,0.05);
+    --red: #ff6b6b; --red-dim: rgba(255,77,77,0.12); --gold: #ffc84d;
+    --text: #e8e8f4; --body: #b0b0cc; --muted: #9898b8; --muted2: #7878a0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+  a { color: inherit; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(8,8,16,0.92); backdrop-filter: blur(12px); z-index: 50; }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo-text { font-family: 'DM Mono', monospace; font-size: 20px; letter-spacing: 0.04em; line-height: 1; }
+  .nav-logo-text .cap { color: var(--green); font-weight: 500; }
+  .nav-logo-text .sig { color: var(--text); font-weight: 300; }
+  .nav-tag { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted2); }
+  .nav-links { display: flex; align-items: center; gap: 28px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .nav-links a { color: var(--muted); text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 9px 20px; border: 1px solid var(--green); color: var(--green); background: var(--green-faint); text-decoration: none; border-radius: 3px; }
+  .nav-cta:hover { background: var(--green-dim); }
+
+  .hero { padding: 80px 48px 60px; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 420px; gap: 60px; align-items: start; }
+  .tag { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .tag::before { content: ''; width: 24px; height: 1px; background: var(--green); display: inline-block; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 7.5vw, 98px); line-height: 0.92; letter-spacing: 0.02em; margin-bottom: 28px; font-weight: 400; }
+  h1 em { font-style: normal; color: var(--green); display: block; }
+  .hero-sub { font-size: 17px; font-weight: 300; color: var(--body); line-height: 1.7; max-width: 480px; margin-bottom: 36px; }
+  .hero-sub strong { color: var(--text); font-weight: 400; }
+
+  .subscribe-form { display: flex; max-width: 440px; margin-bottom: 12px; }
+  .subscribe-form input { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border2); border-right: none; color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; padding: 14px 16px; border-radius: 3px 0 0 3px; outline: none; }
+  .subscribe-form input::placeholder { color: var(--muted2); }
+  .subscribe-form input:focus { border-color: var(--green); }
+  .subscribe-form button { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 22px; background: var(--green); color: #080810; border: none; border-radius: 0 3px 3px 0; cursor: pointer; white-space: nowrap; }
+  .subscribe-form button:hover { opacity: 0.88; }
+  .form-msg { font-family: 'DM Mono', monospace; font-size: 12px; min-height: 18px; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .form-note { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+  .form-note span { color: var(--green); margin-right: 6px; }
+
+  .email-mockup { background: var(--card); border: 1px solid var(--border2); border-radius: 6px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.6); }
+  .email-chrome { background: #0a0a18; border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; gap: 6px; }
+  .chrome-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border2); }
+  .chrome-label { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted2); }
+  .email-header { background: #0c0c1e; border-bottom: 1px solid var(--border); padding: 16px 20px; }
+  .email-from { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.06em; }
+  .email-subject { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; line-height: 1.5; }
+  .email-body { padding: 16px 20px; }
+  .email-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .email-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 8px 10px; text-align: center; }
+  .email-stat-val { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; line-height: 1; margin-bottom: 3px; }
+  .email-stat-label { font-family: 'DM Mono', monospace; font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .email-h { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 4px; }
+  .email-table { width: 100%; border-collapse: collapse; }
+  .email-table th { font-family: 'DM Mono', monospace; font-size: 8px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .email-table td { font-family: 'DM Mono', monospace; font-size: 10px; padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 8px; background: var(--green-dim); color: var(--green); }
+  .buy { color: var(--green); } .sell { color: var(--red); }
+  .email-more { margin-top: 12px; border: 1px dashed var(--border2); border-radius: 4px; padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); line-height: 1.6; }
+  .email-more strong { color: var(--text); font-weight: 500; }
+
+  .facts { padding: 22px 48px; display: flex; align-items: center; gap: 40px; overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .fact { flex-shrink: 0; }
+  .fact-num { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 0.05em; color: var(--green); line-height: 1; }
+  .fact-desc { font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 3px; }
+  .fact-div { width: 1px; height: 32px; background: var(--border2); flex-shrink: 0; }
+
+  .section { padding: 80px 48px; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .section-label::before { content: ''; width: 20px; height: 1px; background: var(--green); display: inline-block; }
+  h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 5vw, 64px); letter-spacing: 0.03em; line-height: 1; margin-bottom: 48px; font-weight: 400; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .cell { background: var(--card); padding: 32px 28px; }
+  .how-num { font-family: 'Bebas Neue', sans-serif; font-size: 56px; color: #3a3a58; line-height: 1; margin-bottom: 16px; }
+  .cell-title { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; margin-bottom: 10px; letter-spacing: 0.04em; }
+  .cell-q { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--green); letter-spacing: 0.04em; margin-bottom: 10px; }
+  .cell-desc { font-size: 13px; font-weight: 300; color: var(--body); line-height: 1.7; }
+  .cell-desc a { color: var(--text); }
+
+  .band { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 48px; }
+  .band-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .band p { font-size: 14px; font-weight: 300; color: var(--body); line-height: 1.8; margin-bottom: 16px; }
+  .trade-card { background: var(--card); border: 1px solid var(--border2); border-radius: 6px; overflow: hidden; }
+  .trade-card-header { background: #0a0a18; border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .trade-card-title { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; color: var(--green); letter-spacing: 0.1em; text-transform: uppercase; }
+  .badge { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,77,77,0.2); }
+  .trade-card-body { padding: 20px; }
+  .trade-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: 'DM Mono', monospace; font-size: 12px; }
+  .trade-row:last-child { border-bottom: none; }
+  .trade-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .trade-value { text-align: right; }
+
+  .footer-cta { padding: 100px 48px; text-align: center; }
+  .footer-cta h2 { font-size: clamp(48px, 8vw, 92px); line-height: 0.95; margin-bottom: 24px; }
+  .footer-cta h2 em { font-style: normal; color: var(--green); }
+  .footer-cta p { font-size: 16px; font-weight: 300; color: var(--body); max-width: 480px; margin: 0 auto 36px; line-height: 1.7; }
+  .footer-cta .subscribe-form { margin: 0 auto 12px; }
+  .footer-cta .form-msg, .footer-cta .form-note { text-align: center; }
+  footer { border-top: 1px solid var(--border); padding: 24px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .footer-logo { font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 0.04em; color: var(--muted2); }
+  .footer-note { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); letter-spacing: 0.06em; line-height: 1.6; text-align: right; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 24px; }
+    .grid3, .grid2 { grid-template-columns: 1fr; }
+    .band-inner { grid-template-columns: 1fr; gap: 32px; }
+    nav { padding: 14px 24px; } .nav-links { display: none; }
+    .section, .band { padding: 60px 24px; }
+    .facts { padding: 20px 24px; } .footer-cta { padding: 60px 24px; }
+    footer { flex-direction: column; text-align: center; padding: 24px; } .footer-note { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="5" y="27" width="24" height="4" rx="1" fill="#b8f735"/>
+      <rect x="9" y="23" width="16" height="4" rx="1" fill="#b8f735" opacity="0.85"/>
+      <path d="M12 23 Q17 13 22 23" fill="#b8f735"/>
+      <line x1="17" y1="10" x2="17" y2="13" stroke="#b8f735" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:3px;">
+      <span class="nav-logo-text"><span class="cap">CAPITOL</span><span class="sig">Cue</span></span>
+      <span class="nav-tag">Congressional disclosure digest</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#issue">What you get</a>
+    <a href="#sample">Sample</a>
+    <a href="#faq">Questions</a>
+  </div>
+  <a href="#subscribe" class="nav-cta">Subscribe free</a>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="tag">Weekly digest &middot; Free</div>
+    <h1>WHAT<em>CONGRESS</em>BOUGHT AND SOLD</h1>
+    <p class="hero-sub">
+      Members of Congress have to report their stock trades. Almost nobody reads the filings.
+      Every Saturday, <strong>CapitolCue</strong> sends one email ranking the stocks they bought and sold,
+      with a public scorecard and a link to every filing.
+    </p>
+    <div class="subscribe-form" id="subscribe">
+      <input type="email" id="hero-email" placeholder="your@email.com" autocomplete="email" aria-label="Email address">
+      <button id="hero-btn" onclick="handleSignup('hero-email','hero-btn','hero-msg','hero')">Get the digest</button>
+    </div>
+    <div id="hero-msg" class="form-msg"></div>
+    <div class="form-note"><span>&#10003;</span>Free &middot; One email a week &middot; Unsubscribe anytime</div>
+  </div>
+
+  <!-- Sample issue: real filings dated Oct 28 to Nov 13, 2026 -->
+  <div class="email-mockup">
+    <div class="email-chrome">
+      <div class="chrome-dot"></div><div class="chrome-dot"></div><div class="chrome-dot"></div>
+      <span class="chrome-label">Sample issue</span>
+    </div>
+    <div class="email-header">
+      <div class="email-from">FROM: CapitolCue &middot; SAT NOV 14</div>
+      <div class="email-subject">CapitolCue Weekly: GOOGL bought by 2 members</div>
+    </div>
+    <div class="email-body">
+      <div class="email-stats">
+        <div class="email-stat"><div class="email-stat-val">59</div><div class="email-stat-label">Trades filed</div></div>
+        <div class="email-stat"><div class="email-stat-val buy">22</div><div class="email-stat-label">Purchases</div></div>
+        <div class="email-stat"><div class="email-stat-val sell">37</div><div class="email-stat-label">Sales</div></div>
+      </div>
+      <div class="email-h">Most bought &middot; last 30 days</div>
+      <table class="email-table">
+        <thead><tr><th>#</th><th>Stock</th><th>Members buying</th><th>Disclosed</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>GOOGL</td><td><span class="pill">2 members</span></td><td>$2K&ndash;$30K</td></tr>
+          <tr><td>2</td><td>BBIO</td><td>1 member</td><td>$2K&ndash;$30K</td></tr>
+          <tr><td>3</td><td>COO</td><td>1 member</td><td>$2K&ndash;$30K</td></tr>
+        </tbody>
+      </table>
+      <div class="email-more"><strong>How strong is this?</strong> Weak. Only one stock was bought by more than one member, and every purchase was in the smallest size range.</div>
+    </div>
+  </div>
+</section>
+
+<div class="facts">
+  <div class="fact"><div class="fact-num">1</div><div class="fact-desc">Email a week</div></div>
+  <div class="fact-div"></div>
+  <div class="fact"><div class="fact-num">HOUSE + SENATE</div><div class="fact-desc">Both chambers</div></div>
+  <div class="fact-div"></div>
+  <div class="fact"><div class="fact-num">EVERY TRADE</div><div class="fact-desc">Linked to its source filing</div></div>
+  <div class="fact-div"></div>
+  <div class="fact"><div class="fact-num">SCORED IN PUBLIC</div><div class="fact-desc">Results against the S&amp;P 500</div></div>
+</div>
+
+<section class="section" id="issue">
+  <div class="section-label">What you get</div>
+  <h2>WHAT'S IN EACH ISSUE</h2>
+  <div class="grid3">
+    <div class="cell">
+      <div class="how-num">01</div>
+      <div class="cell-title">Most bought, most sold.</div>
+      <div class="cell-desc">The stocks members of Congress bought and sold over the last 30 days, ranked by how many different members traded them and how much they disclosed. One plain line tells you how strong or weak the pattern is that week.</div>
+    </div>
+    <div class="cell">
+      <div class="how-num">02</div>
+      <div class="cell-title">A public scorecard.</div>
+      <div class="cell-desc">Every stock on those lists is logged at its price on the filing date, then compared with the S&amp;P 500 after 30 and 90 days. Wins and losses are both published, so you can see for yourself whether following Congress works.</div>
+    </div>
+    <div class="cell">
+      <div class="how-num">03</div>
+      <div class="cell-title">Every filing, linked.</div>
+      <div class="cell-desc">Each member who filed that week: what they traded, the size range, and how long they waited to report it. Every entry links to the original document so you can check it.</div>
+    </div>
+  </div>
+</section>
+
+<div class="band" id="sample">
+  <div class="band-inner">
+    <div>
+      <div class="section-label">A real filing</div>
+      <h2 style="margin-bottom:24px;">WHAT ONE ENTRY LOOKS LIKE</h2>
+      <p>This is a disclosure from the week of November 9, 2026, shown the way it appears in the digest. The trade happened on October 27. The public found out fourteen days later.</p>
+      <p>That delay is the part most trackers bury. We put it on every entry, because a trade you learn about two weeks late is information, not a tip.</p>
+    </div>
+    <div class="trade-card">
+      <div class="trade-card-header">
+        <div class="trade-card-title">Disclosure</div>
+        <div class="badge">Sale</div>
+      </div>
+      <div class="trade-card-body">
+        <div class="trade-row"><span class="trade-label">Ticker</span><span class="trade-value" style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.05em;">PTC</span></div>
+        <div class="trade-row"><span class="trade-label">Company</span><span class="trade-value">PTC Inc.</span></div>
+        <div class="trade-row"><span class="trade-label">Member</span><span class="trade-value">Rep. Gilbert Cisneros (D)</span></div>
+        <div class="trade-row"><span class="trade-label">Amount</span><span class="trade-value">$15,001 &ndash; $50,000</span></div>
+        <div class="trade-row"><span class="trade-label">Traded</span><span class="trade-value">Oct 27, 2026</span></div>
+        <div class="trade-row"><span class="trade-label">Filed</span><span class="trade-value" style="color:var(--gold);">Nov 10, 2026 &middot; 14 days later</span></div>
+        <div class="trade-row"><span class="trade-label">Source</span><span class="trade-value"><a href="https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035788.pdf" target="_blank" rel="noopener">House Clerk filing (PDF)</a></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="faq">
+  <div class="section-label">Straight answers</div>
+  <h2>QUESTIONS WE'D ASK.</h2>
+  <div class="grid2">
+    <div class="cell">
+      <div class="cell-q">// Will copying Congress beat the market?</div>
+      <div class="cell-desc">On average, probably not. <a href="https://www.nber.org/papers/w35041" target="_blank" rel="noopener">A study of every member's trades from 2012 to 2023</a> found their portfolios matched or trailed the market. We don't ask you to take anyone's word for it: the scorecard in each issue measures our own lists against the S&amp;P 500, in the open.</div>
+    </div>
+    <div class="cell">
+      <div class="cell-q">// Is this investment advice?</div>
+      <div class="cell-desc">No. CapitolCue is a publication that reports public records. "Most bought" describes what members of Congress did. It is not a recommendation to buy or sell anything, and we are not registered financial advisors.</div>
+    </div>
+    <div class="cell">
+      <div class="cell-q">// Where does the data come from?</div>
+      <div class="cell-desc">From the official disclosures members file with the Clerk of the House and the Senate Office of Public Records. We receive them through a data provider and link each trade back to the original filing.</div>
+    </div>
+    <div class="cell">
+      <div class="cell-q">// How current is it?</div>
+      <div class="cell-desc">As current as the law allows. Members have up to 45 days to report a trade, and some take longer. Every entry shows both the trade date and the filing date.</div>
+    </div>
+  </div>
+</section>
+
+<section class="footer-cta">
+  <h2>THEY FILED IT.<br><em>WE READ IT.</em></h2>
+  <p>Congressional trades are public record. One email on Saturday tells you what was in them.</p>
+  <div class="subscribe-form">
+    <input type="email" id="footer-email" placeholder="your@email.com" autocomplete="email" aria-label="Email address">
+    <button id="footer-btn" onclick="handleSignup('footer-email','footer-btn','footer-msg','footer')">Get the digest</button>
+  </div>
+  <div id="footer-msg" class="form-msg"></div>
+  <div class="form-note"><span>&#10003;</span>Free &middot; One email a week &middot; Unsubscribe anytime</div>
+</section>
+
+<footer>
+  <div class="footer-logo">CAPITOLCue</div>
+  <div class="footer-note">
+    Data from public STOCK Act disclosures filed with the House Clerk and the Senate.<br>
+    A publication, not investment advice. Disclosures can be late, amended or incomplete.
+  </div>
+</footer>
+
+<script>
+  const SIGNUP_URL = 'https://jsljkwkiyuhhfaanesav.supabase.co/functions/v1/signup';
+
+  async function handleSignup(inputId, btnId, msgId, source) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    const msg = document.getElementById(msgId);
+    const email = (input.value || '').trim().toLowerCase();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.textContent = '// Enter a valid email address.';
+      msg.style.color = '#ff6b6b';
+      input.focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    msg.textContent = '';
+
+    try {
+      const res = await fetch(SIGNUP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, source_page: source }),
+      });
+      if (res.status === 201) {
+        input.value = '';
+        btn.textContent = 'You\'re in';
+        msg.textContent = '// Subscribed. The digest goes out Saturday mornings.';
+        msg.style.color = '#b8f735';
+      } else if (res.status === 409) {
+        btn.disabled = false;
+        btn.textContent = 'Get the digest';
+        msg.textContent = '// You\'re already subscribed.';
+        msg.style.color = '#ffc84d';
+      } else {
+        throw new Error('Status ' + res.status);
+      }
+    } catch (err) {
+      console.error('[signup]', err);
+      btn.disabled = false;
+      btn.textContent = 'Get the digest';
+      msg.textContent = '// Something went wrong. Try again.';
+      msg.style.color = '#ff6b6b';
+    }
+  }
+
+  document.querySelector('.nav-cta').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('subscribe').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => document.getElementById('hero-email').focus(), 450);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const id = document.activeElement.id;
+    if (id === 'hero-email') handleSignup('hero-email', 'hero-btn', 'hero-msg', 'hero');
+    if (id === 'footer-email') handleSignup('footer-email', 'footer-btn', 'footer-msg', 'footer');
+  });
+</script>
+</body>
+</html>

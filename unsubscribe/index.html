@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Unsubscribe from CapitolCue</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: #080810; color: #e8e8f4; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; }
+  .logo { font-family: 'DM Mono', monospace; font-size: 20px; letter-spacing: 0.04em; text-decoration: none; margin-bottom: 28px; }
+  .logo .cap { color: #b8f735; font-weight: 500; } .logo .sig { color: #e8e8f4; }
+  .card { width: 100%; max-width: 460px; background: #111120; border: 1px solid #252540; border-radius: 8px; padding: 36px 32px; text-align: center; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: 38px; font-weight: 400; letter-spacing: 0.03em; line-height: 1; margin-bottom: 14px; }
+  p { font-size: 15px; font-weight: 300; color: #b0b0cc; line-height: 1.7; margin-bottom: 22px; }
+  .email { font-family: 'DM Mono', monospace; font-size: 13px; color: #e8e8f4; word-break: break-all; }
+  button { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 24px; border-radius: 3px; cursor: pointer; min-height: 46px; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .primary { background: #b8f735; color: #080810; border: none; }
+  .secondary { background: transparent; color: #b0b0cc; border: 1px solid #3a3a58; }
+  .secondary:hover { color: #e8e8f4; border-color: #e8e8f4; }
+  .fine { font-family: 'DM Mono', monospace; font-size: 11px; color: #9898b8; line-height: 1.7; margin: 20px 0 0; }
+  .fine a { color: #b0b0cc; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<a class="logo" href="/"><span class="cap">CAPITOL</span><span class="sig">Cue</span></a>
+
+<main class="card" aria-live="polite">
+  <div id="s-confirm" hidden>
+    <h1>UNSUBSCRIBE?</h1>
+    <p>Stop sending the weekly digest to<br><span class="email" id="confirm-email"></span></p>
+    <button class="primary" id="btn-unsub">Yes, unsubscribe me</button>
+    <p class="fine">Changed your mind? Just close this page.</p>
+  </div>
+
+  <div id="s-done" hidden>
+    <h1>YOU'RE UNSUBSCRIBED.</h1>
+    <p>No more emails will go to<br><span class="email" id="done-email"></span></p>
+    <button class="secondary" id="btn-resub">Undo, keep me subscribed</button>
+  </div>
+
+  <div id="s-back" hidden>
+    <h1>YOU'RE BACK ON THE LIST.</h1>
+    <p>The digest will keep arriving on Saturday mornings.</p>
+    <p class="fine"><a href="/">Back to CapitolCue</a></p>
+  </div>
+
+  <div id="s-bad" hidden>
+    <h1>THIS LINK DIDN'T WORK.</h1>
+    <p id="bad-text">Open the Unsubscribe link at the bottom of your most recent CapitolCue email. If that fails too, reply to any issue and we will remove you by hand.</p>
+    <p class="fine"><a href="/">Back to CapitolCue</a></p>
+  </div>
+</main>
+
+<script>
+  const ENDPOINT = 'https://akhbqtbwmuqgvpehlxck.supabase.co/functions/v1/unsubscribe';
+  const params = new URLSearchParams(location.search);
+  const email = (params.get('email') || '').trim().toLowerCase();
+  const token = (params.get('t') || '').trim();
+  const show = id => ['s-confirm', 's-done', 's-back', 's-bad'].forEach(s => { document.getElementById(s).hidden = s !== id; });
+
+  async function act(action, btn, label) {
+    btn.disabled = true;
+    btn.textContent = 'Working...';
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, token, action }),
+      });
+      if (res.ok) { show(action === 'unsubscribe' ? 's-done' : 's-back'); return; }
+      if (res.status === 403 || res.status === 400) { show('s-bad'); return; }
+      throw new Error('Status ' + res.status);
+    } catch (err) {
+      console.error('[unsubscribe]', err);
+      btn.disabled = false;
+      btn.textContent = label;
+      document.getElementById('bad-text').textContent = 'Something went wrong on our side. Try again in a minute, or reply to any issue and we will remove you by hand.';
+      show('s-bad');
+    }
+  }
+
+  if (!email || !token) {
+    show('s-bad');
+  } else {
+    document.getElementById('confirm-email').textContent = email;
+    document.getElementById('done-email').textContent = email;
+    document.getElementById('btn-unsub').addEventListener('click', e => act('unsubscribe', e.currentTarget, 'Yes, unsubscribe me'));
+    document.getElementById('btn-resub').addEventListener('click', e => act('resubscribe', e.currentTarget, 'Undo, keep me subscribed'));
+    show('s-confirm');
+  }
+</script>
+</body>
+</html>
