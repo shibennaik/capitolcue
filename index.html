@@ -71,7 +71,7 @@
   .email-more { margin-top: 12px; border: 1px dashed var(--border2); border-radius: 4px; padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); line-height: 1.6; }
   .email-more strong { color: var(--text); font-weight: 500; }
 
-  .facts { padding: 22px 48px; display: flex; align-items: center; justify-content: center; gap: 40px; overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+  .facts { padding: 22px 48px; display: flex; align-items: center; gap: 40px; overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .fact { flex-shrink: 0; }
   .fact-num { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 0.05em; color: var(--green); line-height: 1; }
   .fact-desc { font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 3px; }
@@ -295,7 +295,7 @@
 </footer>
 
 <script>
-  const SIGNUP_URL = 'https://akhbqtbwmuqgvpehlxck.supabase.co/functions/v1/signup';
+  const SIGNUP_URL = 'https://akhbqtbwmuqgvpehlxck.supabase.co/functions/v1/subscribe';
 
   async function handleSignup(inputId, btnId, msgId, source) {
     const input = document.getElementById(inputId);
