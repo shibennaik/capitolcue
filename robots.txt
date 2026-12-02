@@ -32,4 +32,3 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://capitolcue.com/sitemap.xml
